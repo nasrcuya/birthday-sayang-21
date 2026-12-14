@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Special Day Sayang</title>
+  <style>
+    :root {
+      --bg-dark: #14100f;
+      --bg-warm: #2a1d19;
+      --card-bg: rgba(34, 26, 24, 0.82);
+      --card-border: rgba(255, 228, 214, 0.16);
+      --text-main: #f8f1ed;
+      --text-muted: #cbb9b2;
+      --accent-rose: #e5989b;
+      --accent-gold: #f3d5b5;
+      --btn-bg: rgba(248, 241, 237, 0.12);
+      --btn-hover: rgba(248, 241, 237, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-warm) 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .serif {
+      font-family: "Georgia", "Times New Roman", serif;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(229, 152, 155, 0.13), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(243, 213, 181, 0.11), transparent 50%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .music-pill {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      background: rgba(25, 19, 18, 0.85);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-pill:hover {
+      transform: translateY(-2px);
+      background: rgba(45, 34, 31, 0.95);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 18px 70px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 780px;
+      text-align: center;
+      animation: fadeIn 0.65s ease forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 5.5vw, 54px);
+      font-weight: 500;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+      line-height: 1.6;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 110px));
+      gap: 12px;
+      justify-content: center;
+      margin: 0 auto 24px;
+    }
+
+    .time-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 10px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-num {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 600;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+
+    .time-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 228, 214, 0.25);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .action-btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+    }
+
+    .gift-box-wrap {
+      margin: 24px auto;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .gift-emoji {
+      font-size: 84px;
+      filter: drop-shadow(0 12px 24px rgba(229, 152, 155, 0.25));
+      transition: transform 0.35s ease;
+      animation: floatGift 2.4s ease-in-out infinite;
+    }
+
+    .gift-box-wrap:hover .gift-emoji {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .polaroid-stage {
+      position: relative;
+      padding: 16px 0;
+    }
+
+    .side-polaroids {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .polaroid {
+      background: #fffaf5;
+      color: #2b211e;
+      padding: 7px 7px 18px;
+      border-radius: 4px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      width: 125px;
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid:hover {
+      transform: scale(1.05) rotate(0deg) !important;
+      z-index: 5;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      display: block;
+      background: #3b2d29;
+    }
+
+    .polaroid-caption {
+      font-size: 10px;
+      margin-top: 6px;
+      color: #5c4d47;
+      text-align: center;
+    }
+
+    .letter-card {
+      max-width: 640px;
+      margin: 0 auto 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      text-align: left;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .letter-greeting {
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--accent-gold);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .letter-body {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-main);
+      white-space: pre-line;
+      min-height: 220px;
+    }
+
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 16px;
+      max-width: 680px;
+      margin: 0 auto 26px;
+    }
+
+    .memories-grid .polaroid {
+      width: 100%;
+    }
+
+    .memories-grid .polaroid img {
+      height: 155px;
+    }
+
+    .video-frame {
+      max-width: 420px;
+      margin: 0 auto 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .video-frame video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 12px;
+      background: #0d0908;
+      display: block;
+    }
+
+    .wishes-card {
+      max-width: 560px;
+      margin: 0 auto 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .wishes-text {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--text-main);
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+
+    .heart-divider {
+      color: var(--accent-rose);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .rotating-phrase {
+      font-size: clamp(32px, 6vw, 54px);
+      margin-bottom: 14px;
+      color: var(--accent-gold);
+      min-height: 68px;
+      transition: opacity 0.4s ease;
+    }
+
+    .closing-sub {
+      max-width: 500px;
+      margin: 0 auto 26px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <main class="stage">
+    <!-- SKRIN 1: COUNTDOWN -->
+    <section class="screen active" id="screen-countdown">
+      <div class="kicker">MENGHITUNG HARI</div>
+      <h1 class="hero-title serif" id="cd-title">Your Special Day is Coming</h1>
+      <p class="subtitle" id="cd-subtitle">Senyuman manis Sayang sedang menunggu waktunya ♡</p>
+
+      <div class="countdown-grid">
+        <div class="time-box">
+          <div class="time-num" id="cd-days">00</div>
+          <div class="time-label">HARI</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-hours">00</div>
+          <div class="time-label">JAM</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-mins">00</div>
+          <div class="time-label">MINIT</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="cd-secs">00</div>
+          <div class="time-label">SAAT</div>
+        </div>
+      </div>
+
+      <p class="subtitle" id="cd-status" style="margin-bottom: 16px;">Menanti detik istimewa... ♡</p>
+      <button class="action-btn" id="openGiftBtn" type="button">OPEN YOUR GIFT →</button>
+    </section>
+
+    <!-- SKRIN KOTAK HADIAH -->
+    <section class="screen" id="screen-giftbox">
+      <div class="kicker">ADA SESUATU UNTUK SAYANG ♡</div>
+      <div class="gift-box-wrap" id="giftBoxTrigger" title="Klik untuk buka">
+        <div class="gift-emoji">🎁</div>
+      </div>
+      <p class="subtitle">Klik kotak hadiah untuk membukanya ♪</p>
+    </section>
+
+    <!-- SKRIN KEDUA: YOUR SPECIAL DAY SAYANG -->
+    <section class="screen" id="screen-intro">
+      <div class="polaroid-stage">
+        <div class="side-polaroids" id="sidePolaroids"></div>
+        <div class="kicker">UNTUK YANG TERSAYANG ♡</div>
+        <h2 class="hero-title serif">Your Special Day Sayang</h2>
+        <p class="subtitle">Bae buat dengan penuh kasih sayang dan seikhlas hati</p>
+        <button class="action-btn" data-next="screen-letter" type="button">BACA SURAT BAE →</button>
+      </div>
+    </section>
+
+    <!-- SKRIN KETIGA: SELAMAT HARI JADI YANG KE-21 SAYANG! & SURAT -->
+    <section class="screen" id="screen-letter">
+      <h2 class="hero-title serif" style="font-size: clamp(26px, 4.8vw, 42px); margin-bottom: 20px;">
+        Selamat Hari Jadi Yang Ke-21 Sayang!❤️
+      </h2>
+      <div class="letter-card">
+        <div class="letter-greeting" id="letter-greeting">Hai Sayangku yang tersayang,</div>
+        <div class="letter-body" id="letter-typewriter"></div>
+      </div>
+      <button class="action-btn" data-next="screen-memories" type="button">KENANGAN KITA →</button>
+    </section>
+
+    <!-- SKRIN KEEMPAT: KENANGAN KITA -->
+    <section class="screen" id="screen-memories">
+      <h2 class="hero-title serif" style="font-size: clamp(28px, 5vw, 44px); margin-bottom: 6px;">kenangan kita ❤️</h2>
+      <p class="subtitle">Setiap detik bersama adalah memori terindah ♡</p>
+      <div class="memories-grid" id="memoriesGrid"></div>
+      <button class="action-btn" data-next="screen-video" type="button">TONTON VIDEO ▶</button>
+    </section>
+
+    <!-- SKRIN KELIMA: MY HAPPY MOMENT WITH YOU! -->
+    <section class="screen" id="screen-video">
+      <h2 class="hero-title serif" style="font-size: clamp(28px, 5vw, 44px); margin-bottom: 6px;">My Happy Moment With YOU!</h2>
+      <p class="subtitle">Detik bahagia kita bersama ♡</p>
+      <div class="video-frame" id="videoFrame"></div>
+      <button class="action-btn" data-next="screen-wishes" type="button">DOA UNTUK SAYANG →</button>
+    </section>
+
+    <!-- SKRIN KEENAM: WAHAI TUNANGKU -->
+    <section class="screen" id="screen-wishes">
+      <h2 class="hero-title serif" style="font-size: clamp(28px, 5vw, 44px); margin-bottom: 18px;">Wahai Tunangku ❤️</h2>
+      <div class="wishes-card">
+        <p class="wishes-text" id="wishes-body"></p>
+        <div class="heart-divider">❤️</div>
+      </div>
+      <button class="action-btn" data-next="screen-ending" type="button">SETERUSNYA →</button>
+    </section>
+
+    <!-- SKRIN PENUTUP & REPLAY -->
+    <section class="screen" id="screen-ending">
+      <div class="rotating-phrase serif" id="rotatingPhrase">Selamat Hari Jadi Yang Ke-21</div>
+      <p class="closing-sub" id="closingSub">
+        Terima kasih kerana sentiasa ada di sisi Bae. Semoga setiap hari Sayang dipenuhi senyuman dan kebahagiaan. ❤️
+      </p>
+      <button class="action-btn" id="replayBtn" type="button">⟳ ULANG DARI MULA</button>
+    </section>
+  </main>
+
+  <button class="music-pill" id="musicPill" type="button">♪ Music On/Off</button>
+  <audio id="bgAudio" src="" loop></audio>
+
+  <script>
+    const CONFIG = {
+      targetDate: "2026-12-16T00:00:00+08:00",
+      countdownTitle: "Your Special Day is Coming",
+      countdownSubtitle: "Senyuman manis Sayang sedang menunggu waktunya ♡",
+      letterGreeting: "Hai Sayangku yang tersayang,",
+      letterText:
+        "Selamat hari jadi yang ke-21 untukmu, cintaku! 🎂 Hehe, sungguh tidak dapat diluahkan dengan kata-kata betapa bahagianya hati Bae apabila menyedari kita telah sampai ke hari ini, untuk meraikan detik yang sangat istimewa ini bersama-sama.\n\n" +
+        "Semoga tahun yang baru ini membawa lebih banyak ketenangan yang tidak terhingga, kejayaan demi kejayaan yang akan datang bertubi-tubi, dan kesihatan yang sentiasa baik untuk Sayang setiap hari. Bae sentiasa berdoa agar setiap langkah yang Sayang ambil akan dipermudahkan, setiap impian yang Sayang pegang akan menjadi kenyataan, dan setiap air mata kesedihan akan digantikan dengan tawa yang tidak berhenti.\n\n" +
+        "Yang paling penting, Bae sangat berharap agar Bae dapat selalu melihat senyuman manis Sayang itu — senyuman yang mampu mencairkan hati Bae sepenuhnya setiap kali Bae melihatnya. ciyee ciyee hehe 🥰\n\n" +
+        "Terima kasih yang tidak terhingga kerana Sayang sentiasa ada di sisi Bae, pada masa yang baik mahupun yang sukar. Terima kasih kerana telah mewarnai setiap hari-hari Bae dengan kebahagiaan yang tidak pernah Bae jangka sebelum ini. Setiap saat yang kita lalui bersama adalah kenangan yang paling berharga yang akan Bae simpan selamanya di dalam hati.\n\n" +
+        "Bae akan berusaha sebaik mungkin untuk menjadikan hari ini, dan setiap hari selepas ini, sebagai hari yang paling bahagia untuk Sayang, kerana kebahagiaan Sayang adalah kebahagiaan Bae juga. Bae sayang Sayang sangat-sangat! ❤️\n" +
+        "-Bae",
+      wishesText:
+        "Semoga di usia 21 tahun ini Allah Kurniakan sayang lebih banyak kebahagiaan dan ketenangan di dalam hidup .\n\n" +
+        "Semoga segala impian sayang tercapai satu per satu. Saya akan sentiasa disisi sayang \n\n" +
+        "Selamat Hari Lahir, Sayang. I LOVE YOU SO MUCH❤️",
+      photos: [
+        { url: "foto1.jpg", caption: "Kenangan 1" },
+        { url: "foto3.JPG", caption: "Kenangan 2" },
+        { url: "foto4.jpg", caption: "Kenangan 3" },
+        { url: "18c0511a-94ce-46b5-9ce9-5476c6721ab9.JPG", caption: "Kenangan 4" },
+        { url: "foto2.JPG", caption: "Kenangan 5" },
+        { url: "db4d76f2-3055-4166-a3c6-52b0c94e5dde.JPG", caption: "Kenangan 6" },
+        { url: "foto6.JPG", caption: "Kenangan 7" },
+        { url: "foto8.JPG", caption: "Kenangan 8" }
+      ],
+      videoUrl: "video_1.mov",
+      // Letakkan fail MP3 anda (contoh: "lagu.mp3") dalam folder sama jika mahu guna MP3 tersendiri
+      audioUrl: "",
+      rotatingPhrases: [
+        "Selamat Hari Jadi Yang Ke-21",
+        "Wahai Tunangku ❤️",
+        "I LOVE YOU SO MUCH ❤️"
+      ]
+    };
+
+    const screens = document.querySelectorAll(".screen");
+    function showScreen(id) {
+      screens.forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+    }
+
+    const daysEl = document.getElementById("cd-days");
+    const hoursEl = document.getElementById("cd-hours");
+    const minsEl = document.getElementById("cd-mins");
+    const secsEl = document.getElementById("cd-secs");
+    const statusEl = document.getElementById("cd-status");
+    const openGiftBtn = document.getElementById("openGiftBtn");
+
+    document.getElementById("cd-title").textContent = CONFIG.countdownTitle;
+    document.getElementById("cd-subtitle").textContent = CONFIG.countdownSubtitle;
+    document.getElementById("wishes-body").textContent = CONFIG.wishesText;
+
+    function updateCountdown() {
+      const diff = new Date(CONFIG.targetDate).getTime() - Date.now();
+      if (diff <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minsEl.textContent = "00";
+        secsEl.textContent = "00";
+        statusEl.textContent = "Selamat Hari Jadi Yang Ke-21 Sayang! ❤️";
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = String(d).padStart(2, "0");
+      hoursEl.textContent = String(h).padStart(2, "0");
+      minsEl.textContent = String(m).padStart(2, "0");
+      secsEl.textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 500);
+
+    openGiftBtn.addEventListener("click", () => {
+      showScreen("screen-giftbox");
+      startMusicIfNeeded();
+    });
+
+    document.getElementById("giftBoxTrigger").addEventListener("click", () => {
+      showScreen("screen-intro");
+      startMusicIfNeeded();
+    });
+
+    let typeTimer = null;
+    function runLetterTypewriter() {
+      clearInterval(typeTimer);
+      const el = document.getElementById("letter-typewriter");
+      el.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        el.textContent += CONFIG.letterText.charAt(i);
+        i++;
+        if (i >= CONFIG.letterText.length) clearInterval(typeTimer);
+      }, 18);
+    }
+
+    const sidePolaroidsEl = document.getElementById("sidePolaroids");
+    const memoriesGridEl = document.getElementById("memoriesGrid");
+    const tilts = [-5, 4, -3, 5, -4, 3, -2, 4];
+
+    function renderPolaroids() {
+      sidePolaroidsEl.innerHTML = "";
+      memoriesGridEl.innerHTML = "";
+
+      CONFIG.photos.slice(0, 4).forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid";
+        card.style.transform = `rotate(${tilts[idx % tilts.length]}deg)`;
+        card.innerHTML = `<img src="${p.url}" alt="${p.caption}" /><div class="polaroid-caption">${p.caption}</div>`;
+        sidePolaroidsEl.appendChild(card);
+      });
+
+      CONFIG.photos.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid";
+        card.style.transform = `rotate(${tilts[idx % tilts.length]}deg)`;
+        card.innerHTML = `<img src="${p.url}" alt="${p.caption}" /><div class="polaroid-caption">${p.caption}</div>`;
+        memoriesGridEl.appendChild(card);
+      });
+    }
+    renderPolaroids();
+
+    const videoFrameEl = document.getElementById("videoFrame");
+    if (CONFIG.videoUrl) {
+      videoFrameEl.innerHTML = `<video src="${CONFIG.videoUrl}" controls playsinline></video>`;
+    }
+
+    document.querySelectorAll("[data-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextId = btn.getAttribute("data-next");
+        showScreen(nextId);
+        if (nextId === "screen-letter") {
+          document.getElementById("letter-greeting").textContent = CONFIG.letterGreeting;
+          runLetterTypewriter();
+        }
+        if (nextId === "screen-ending") {
+          startPhraseRotation();
+        }
+      });
+    });
+
+    let phraseTimer = null;
+    function startPhraseRotation() {
+      clearInterval(phraseTimer);
+      const phraseEl = document.getElementById("rotatingPhrase");
+      let idx = 0;
+      phraseEl.textContent = CONFIG.rotatingPhrases[0];
+      phraseTimer = setInterval(() => {
+        idx = (idx + 1) % CONFIG.rotatingPhrases.length;
+        phraseEl.style.opacity = 0;
+        setTimeout(() => {
+          phraseEl.textContent = CONFIG.rotatingPhrases[idx];
+          phraseEl.style.opacity = 1;
+        }, 250);
+      }, 2200);
+    }
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      clearInterval(typeTimer);
+      clearInterval(phraseTimer);
+      showScreen("screen-countdown");
+    });
+
+    const audioEl = document.getElementById("bgAudio");
+    const musicPill = document.getElementById("musicPill");
+    let audioCtx = null;
+    let synthTimer = null;
+    let musicActive = false;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46];
+    let nIdx = 0;
+
+    if (CONFIG.audioUrl) {
+      audioEl.src = CONFIG.audioUrl;
+    }
+
+    function playSoftTone(freq) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.75);
+    }
+
+    function startMusicIfNeeded() {
+      if (musicActive) return;
+      musicActive = true;
+      musicPill.textContent = "♪ Playing";
+      if (CONFIG.audioUrl) {
+        audioEl.play().catch(() => {});
+      } else {
+        playSoftTone(notes[nIdx++ % notes.length]);
+        synthTimer = setInterval(() => playSoftTone(notes[nIdx++ % notes.length]), 800);
+      }
+    }
+
+    musicPill.addEventListener("click", () => {
+      if (!musicActive) {
+        startMusicIfNeeded();
+      } else {
+        musicActive = false;
+        musicPill.textContent = "♪ Music Off";
+        clearInterval(synthTimer);
+        audioEl.pause();
+      }
+    });
+
+    const pCanvas = document.getElementById("particles-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    let dots = [];
+
+    function initDots() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      dots = Array.from({ length: 55 }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: 1 + Math.random() * 2.2,
+        vy: 0.25 + Math.random() * 0.6,
+        alpha: 0.2 + Math.random() * 0.6
+      }));
+    }
+    window.addEventListener("resize", initDots);
+    initDots();
+
+    function drawDots() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      dots.forEach((d) => {
+        d.y -= d.vy;
+        if (d.y < -10) {
+          d.y = pCanvas.height + 10;
+          d.x = Math.random() * pCanvas.width;
+        }
+        pCtx.beginPath();
+        pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(248, 225, 215, ${d.alpha})`;
+        pCtx.fill();
+      });
+      requestAnimationFrame(drawDots);
+    }
+    drawDots();
+  </script>
+</body>
+</html>
