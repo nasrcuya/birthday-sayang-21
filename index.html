@@ -463,7 +463,7 @@
   </main>
 
   <button class="music-pill" id="musicPill" type="button">♪ Music On/Off</button>
-  <audio id="bgAudio" src="" loop></audio>
+  <audio id="bgAudio" src="" preload="auto" loop></audio>
 
   <script>
     const CONFIG = {
@@ -483,17 +483,17 @@
         "Semoga segala impian sayang tercapai satu per satu. Saya akan sentiasa disisi sayang \n\n" +
         "Selamat Hari Lahir, Sayang. I LOVE YOU SO MUCH❤️",
       photos: [
-        { url: "foto1.jpg", caption: "KAWE" },
-        { url: "foto3.JPG", caption: "SAYEY" },
-        { url: "foto4.jpg", caption: "DEMO" },
-        { url: "foto10.JPG", caption: "BANYOK" },
-        { url: "foto2.JPG", caption: "BINTEY" },
-        { url: "foto11.JPG", caption: "PASIR" },
-        { url: "foto6.JPG", caption: "ALEY SEMESTO" },
-        { url: "foto8.JPG", caption: "DUNIO DAN SEISINYO" }
+        { url: "foto1.JPG", caption: "HELLO SAYANG" },
+        { url: "foto2.jpg", caption: "I LOVE YOU" },
+        { url: "foto3.JPG", caption: "SOOO" },
+        { url: "foto4.jpg", caption: "MUCH" },
+        { url: "foto5.JPG", caption: "SAYANG" },
+        { url: "foto10.JPG", caption: "SEMOGA BIRTHDAY SAYANG " },
+        { url: "foto8.JPG", caption: "YANG KE 21 NI" },
+        { url: "foto11.JPG", caption: "LEBIH SERONOK DAN BAHAGIA" }
       ],
-      videoUrl: "video2.mov",
-      audioUrl: "music2.mp3",
+      videoUrl: "video200.mp4",
+      audioUrl: "music4.mp3",
       rotatingPhrases: [
         "Selamat Hari Jadi Yang Ke-21",
         "Wahai Tunangku ❤️",
@@ -593,7 +593,7 @@
 
     const videoFrameEl = document.getElementById("videoFrame");
     if (CONFIG.videoUrl) {
-      videoFrameEl.innerHTML = `<video src="${CONFIG.videoUrl}" controls playsinline></video>`;
+      videoFrameEl.innerHTML = `<video src="${CONFIG.videoUrl}" controls playsinline webkit-playsinline preload="metadata"></video>`;
     }
 
     document.querySelectorAll("[data-next]").forEach((btn) => {
@@ -664,7 +664,10 @@
       musicActive = true;
       musicPill.textContent = "♪ Playing";
       if (CONFIG.audioUrl) {
-        audioEl.play().catch(() => {});
+        audioEl.play().catch(() => {
+          musicActive = false;
+          musicPill.textContent = "♪ Tap to Play";
+        });
       } else {
         playSoftTone(notes[nIdx++ % notes.length]);
         synthTimer = setInterval(() => playSoftTone(notes[nIdx++ % notes.length]), 800);
